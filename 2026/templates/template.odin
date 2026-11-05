@@ -2,8 +2,11 @@ package dayxx
 
 import "core:fmt"
 import "core:os"
+import "core:time"
 
 main :: proc() {
+	start_time := time.tick_now()
+
 	inputfile: string
 	if len(os.args) == 1 {
 		inputfile = fmt.aprintf("%s.%s", os.args[0], "txt")
@@ -23,6 +26,8 @@ main :: proc() {
 
 	fmt.printfln("Answer: %d", answer)
 
+	elapsed := time.tick_since(start_time)
+	fmt.println("Runtime (s): ", elapsed)
 }
 
 getInput :: proc(filename: string) -> []byte {
