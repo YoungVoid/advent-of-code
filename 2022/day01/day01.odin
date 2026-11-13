@@ -22,11 +22,12 @@ main :: proc() {
 	answer: int = 0
 
 	split := strings.split_lines(string(input))
-	max := 0
+	max := [3]int{0,0,0}
 	current := 0
-	for line in split {
+
+	for line, i in split {
 		if line == "" {
-			if current > max do max = current
+			replaceLowest(&max, current)
 			current = 0
 			continue
 		}
@@ -35,15 +36,31 @@ main :: proc() {
 			panic("Could not parse int")
 		}
 		current += val
+		if i == len(split)-1 do replaceLowest(&max, current)
 	}
 
 
-	answer = max
+	for val in max {
+		answer += val
+	}
 
 	fmt.printfln("Answer: %d", answer)
 
 	elapsed := time.tick_since(start_time)
 	fmt.println("Runtime (s): ", elapsed)
+}
+
+replaceLowest :: proc(arr: ^[3]int, val: int) {
+	lowest_i: int = -1
+	lowest_val: int = val
+	for el, i in arr {
+		if el < val && el < lowest_val{
+			lowest_i = i
+			lowest_val = el
+		}
+	}
+
+	if lowest_i != -1 do arr[lowest_i] = val
 }
 
 getInput :: proc(filename: string) -> []byte {
