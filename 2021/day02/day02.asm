@@ -22,6 +22,8 @@ hpos:
 	.skip 4
 depth:
 	.skip 4
+aim:
+	.skip 4
 print_size:
 	.skip 4
 digit:
@@ -105,7 +107,7 @@ cmd_up:
 	sub word ptr [bytes_to_read], 2
 	xor rax, rax
 	call parse_number_and_add_to_eax
-	sub dword ptr [depth], eax
+	sub dword ptr [aim], eax
 	jmp new_line
 	
 cmd_down:
@@ -113,7 +115,7 @@ cmd_down:
 	sub word ptr [bytes_to_read], 4
 	xor rax, rax
 	call parse_number_and_add_to_eax
-	add dword ptr [depth], eax
+	add dword ptr [aim], eax
 	jmp new_line
 
 cmd_forward:
@@ -122,6 +124,9 @@ cmd_forward:
 	xor rax, rax
 	call parse_number_and_add_to_eax
 	add dword ptr[hpos], eax
+	mov ecx, dword ptr [aim]
+	imul eax, ecx
+	add dword ptr[depth], eax
 	jmp new_line
 
 
