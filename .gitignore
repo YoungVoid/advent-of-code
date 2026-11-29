@@ -7,6 +7,10 @@
 # Rad Debugger Information Files
 *.rdi
 
+# Assembly Objects, though other objects probably as well
+*.o
+
+**/bin/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
