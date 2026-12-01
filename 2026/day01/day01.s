@@ -41,7 +41,7 @@ fd:
 	.skip 4
 count_dict:
 	.skip DICT_SIZE * DICT_CAP
-number:
+dict_elements:
 	.skip 2
 
 
@@ -102,6 +102,29 @@ read_line:
 	
 read_done:
 	call print_dict
+	call bubble_sort
+	mov rax, SYSWRITE
+	mov rdi, STDOUT
+	mov rdx, 7
+	lea rsi, [debug_label]
+	syscall
+	call util__print_newline
+
+	call print_dict
+	call get_answer
+	mov edi, eax
+	push rdi
+	// print answer
+	mov rax, SYSWRITE
+	mov rdi, STDOUT
+	mov rdx, 8
+	lea rsi, [answer_label]
+	syscall
+
+	pop rdi
+	call util__print_number
+	call util__print_newline
+
 	mov rdi, 0
 	call util__exit
 
@@ -112,12 +135,11 @@ find_key:
 	mov ecx, -1
 find_loop:
 	inc ecx
-	cmp ecx, DICT_SIZE
+	cmp ecx, DICT_CAP
 	jge find_done
 
 	xor r8d, r8d
 	imul r8d, ecx, DICT_SIZE
-	imul r8d, 8
 	lea rdx, [count_dict]
 	add edx, r8d
 
@@ -141,6 +163,7 @@ key_not_registered:
 	mov dword ptr [edx], edi
 	mov dword ptr [edx+DICT_VAL_OFFSET], 1
 	mov rax, rcx
+	inc word ptr [dict_elements]
 	ret
 
 print_dict:
@@ -148,12 +171,11 @@ print_dict:
 	mov ecx, -1
 print_dict_loop:
 	inc ecx
-	cmp ecx, DICT_SIZE
+	cmp ecx, DICT_CAP
 	jge print_dict_done
 
 	xor r8d, r8d
 	imul r8d, ecx, DICT_SIZE
-	imul r8d, 8
 	lea rdx, [count_dict]
 	add edx, r8d
 
@@ -193,11 +215,79 @@ print_dict_loop:
 	jmp print_dict_loop
 
 print_dict_done:
+	mov eax, ecx
 	ret
 	
+bubble_sort:
+	mov edi, DICT_CAP
+bubble_sort_loop_outer:
+	mov ecx, -1
+	xor r9d, r9d
+bubble_sort_loop_inner:
+	inc ecx
+	cmp ecx, edi
+	jge bubble_sort_done
+
+	xor r8d, r8d
+	imul r8d, ecx, DICT_SIZE
+	lea rdx, [count_dict]
+	add edx, r8d
+
+	// check next el valid
+	cmp dword ptr [edx+DICT_SIZE], 0
+	je bubble_sort_done
 
 
+	mov eax, dword ptr [edx+DICT_VAL_OFFSET]
+	cmp eax, dword ptr [edx+DICT_SIZE+DICT_VAL_OFFSET]
+	jg bubble_sort_do_swap
+
+	jmp bubble_sort_loop_inner
+
+bubble_sort_do_swap:
+	call bubble_sort_swap
+	jmp bubble_sort_loop_inner
+
+bubble_sort_done:
+	cmp r9d, 0
+	je bubble_sort_return
+	dec edi
+	jmp bubble_sort_loop_outer
+
+bubble_sort_return:
+	ret
 	
+bubble_sort_swap:
+	mov r9d, 1
+	mov r10d, dword ptr [edx]
+	mov r11d, dword ptr [edx+DICT_SIZE]
+	mov dword ptr [edx], r11d
+	mov dword ptr [edx+DICT_SIZE], r10d
+	mov r10d, dword ptr [edx+DICT_VAL_OFFSET]
+	mov r11d, dword ptr [edx+DICT_SIZE+DICT_VAL_OFFSET]
+	mov dword ptr [edx+DICT_VAL_OFFSET], r11d
+	mov dword ptr [edx+DICT_SIZE+DICT_VAL_OFFSET], r10d
+	ret
+
+get_answer:
+	mov rax, 1
+
+	xor cx, cx
+	mov cx, word ptr [dict_elements]
+	dec cx
+
+	xor r8d, r8d
+	imul r8d, ecx, DICT_SIZE
+	lea rdx, [count_dict]
+	add edx, r8d
+
+	imul eax, dword ptr [edx]
+	sub edx, DICT_SIZE
+	imul eax, dword ptr [edx]
+	sub edx, DICT_SIZE
+	imul eax, dword ptr [edx]
+	ret
+
 
 .section .data
 answer_label:
