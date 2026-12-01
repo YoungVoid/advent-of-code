@@ -264,19 +264,12 @@ bubble_sort_swap:
 get_answer:
 	mov rax, 1
 
-	xor cx, cx
-	mov cx, word ptr [dict_elements]
-	dec cx
-
-	xor r8d, r8d
-	imul r8d, ecx, DICT_SIZE
 	lea rdx, [count_dict]
-	add edx, r8d
 
 	imul eax, dword ptr [edx]
-	sub edx, DICT_SIZE
+	add edx, DICT_SIZE
 	imul eax, dword ptr [edx]
-	sub edx, DICT_SIZE
+	add edx, DICT_SIZE
 	imul eax, dword ptr [edx]
 	ret
 
