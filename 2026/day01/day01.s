@@ -87,7 +87,11 @@ read_line:
 	mov rsi, r14
 	call util__parse_number
 
-	mov rdi, rax
+	mov r13, rax
+	mov edi, r13d
+	call find_key
+	
+	mov edi, r13d
 	call util__print_number
 	call util__print_newline
 
@@ -97,9 +101,110 @@ read_line:
 	jmp find_new_line
 	
 read_done:
+	call print_dict
 	mov rdi, 0
 	call util__exit
+
+find_key:
+	# edi = key (4 byte keys currently)
+	# return rax: position of key, -1 = not found
+	mov rax, -1
+	mov ecx, -1
+find_loop:
+	inc ecx
+	cmp ecx, DICT_SIZE
+	jge find_done
+
+	xor r8d, r8d
+	imul r8d, ecx, DICT_SIZE
+	imul r8d, 8
+	lea rdx, [count_dict]
+	add edx, r8d
+
+	xor r8d, r8d
+	mov r8d, dword ptr [edx]
+	cmp r8d, 0
+	je key_not_registered
+
+	cmp r8d, edi
+	je key_found
+
+	jmp find_loop
+
+	
+key_found:
+	inc dword ptr [edx+DICT_VAL_OFFSET]
+	
+find_done:
+	ret
+key_not_registered:
+	mov dword ptr [edx], edi
+	mov dword ptr [edx+DICT_VAL_OFFSET], 1
+	mov rax, rcx
+	ret
+
+print_dict:
+	mov rax, -1
+	mov ecx, -1
+print_dict_loop:
+	inc ecx
+	cmp ecx, DICT_SIZE
+	jge print_dict_done
+
+	xor r8d, r8d
+	imul r8d, ecx, DICT_SIZE
+	imul r8d, 8
+	lea rdx, [count_dict]
+	add edx, r8d
+
+	xor r9d, r9d
+	mov r9d, edx
+
+	cmp dword ptr [edx], 0
+	je print_dict_done
+
+	push rcx
+	push rdx
+	mov rax, SYSWRITE
+	mov rdi, STDOUT
+	mov rdx, 5
+	lea rsi, [key_label]
+	syscall
+
+	mov edi, dword ptr [r9d]
+	call util__print_number
+
+	call util__print_newline
+
+
+	mov rax, SYSWRITE
+	mov rdi, STDOUT
+	mov rdx, 5
+	lea rsi, [val_label]
+	syscall
+
+	mov edi, dword ptr [r9d+DICT_VAL_OFFSET]
+	call util__print_number
+
+	call util__print_newline
+	call util__print_newline
+	pop rdx
+	pop rcx
+	jmp print_dict_loop
+
+print_dict_done:
+	ret
+	
+
+
+	
 
 .section .data
 answer_label:
 	.asciz "Answer: "
+key_label:
+	.asciz "Key: "
+val_label:
+	.asciz "Val: "
+debug_label:
+	.asciz "DEBUG: "
