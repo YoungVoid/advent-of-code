@@ -101,15 +101,7 @@ read_line:
 	jmp find_new_line
 	
 read_done:
-	call print_dict
 	call bubble_sort
-	mov rax, SYSWRITE
-	mov rdi, STDOUT
-	mov rdx, 7
-	lea rsi, [debug_label]
-	syscall
-	call util__print_newline
-
 	call print_dict
 	call get_answer
 	mov edi, eax
