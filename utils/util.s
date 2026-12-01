@@ -67,6 +67,7 @@ util__EXIT_CODE_FAIL      = 99
 	.global util__EXIT_CODE_FAIL
 	// Functions
 	.global util__exit
+	.global util__parse_number
 	.global util__print_newline
 	.global util__print_no_file_and_exit
 	.global util__print_number
@@ -85,6 +86,7 @@ digit:
 
 
 .section .text
+
 // ----------------------------------------------
 // TEMPLATE MESSAGE
 // 
@@ -98,7 +100,6 @@ digit:
 // return 
 // rax = 
 // ----------------------------------------------
-
 
 
 
@@ -206,6 +207,104 @@ util__print_newline:
 	ret
 	
 
+// ----------------------------------------------
+// Parse a number from a ascii buffer. Will start
+//  reading and then stop reading either after 
+//  `rdi` bytes or after finding a non-numeric
+//  value (0-9)
+// 
+// rdi = bytes_to_read
+// rsi = pointer location to start reading
+//
+// return 
+// eax = number read (4 bits...)
+// ----------------------------------------------
+util__parse_number:
+	sub rsp, 4
+	mov dword ptr [rsp], 0
+
+parse_loop:
+	cmp rdi, 0
+	je return
+
+	mov al, byte ptr [rsi]
+	inc rsi
+	dec rdi
+
+	// Technically dont need, rsi would still be 0 and non-number read returns
+	cmp al, '\n' 
+	je return
+
+	xor r8, r8 
+
+	// TODO: just compare or subtact against '0'
+	mov rcx, 0
+	cmp al, '0'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 1
+	cmp al, '1'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 2
+	cmp al, '2'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 3
+	cmp al, '3'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 4
+	cmp al, '4'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 5
+	cmp al, '5'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 6
+	cmp al, '6'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 7
+	cmp al, '7'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 8
+	cmp al, '8'
+	cmove r8, rcx
+	je found
+
+	mov rcx, 9
+	cmp al, '9'
+	cmove r8, rcx
+	je found
+
+	// not found, non-number
+	jmp return
+
+found:
+
+	mov eax, dword ptr [rsp]
+	mov ecx, 10
+	imul eax, ecx
+	add eax, r8d
+	mov dword ptr [rsp], eax
+	xor rax, rax
+	jmp parse_loop
+
+return:
+	mov eax, dword ptr [rsp]
+	add rsp, 4
+	ret
 
 .section .data
 no_file_err:
