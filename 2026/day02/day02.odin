@@ -24,7 +24,7 @@ main :: proc() {
 	}
 
 	input := getInput(inputfile)
-	fmt.println(input)
+	fmt.println("Input: ", input)
 
 
 
@@ -57,15 +57,29 @@ getInput :: proc(filename: string) -> [dynamic]int {
 	fmt.println("Input: ", string(buffer))
 	input: [dynamic]int
 	input = make([dynamic]int, len(buffer)-1, len(buffer)-1)
+	countArr := [len(moves)]int{}
 	for i in 0..<len(buffer)-1 {
 		switch moves(buffer[i]) {
-		case .red: input[i] = 0
-		case .orange: input[i] = 1
-		case .yellow: input[i] = 2
-		case .green: input[i] = 3
-		case .blue: input[i] = 4
-		case .violet: input[i] = 5
+		case .red: countArr[0] += 1
+		case .orange: countArr[1] += 1
+		case .yellow: countArr[2] += 1
+		case .green: countArr[3] += 1
+		case .blue: countArr[4] += 1
+		case .violet: countArr[5] += 1
 		}
 	}
+	
+	biggest_distance := 0
+	array_pos := 0
+	for j in 0..<6 {
+		biggest_distance = 6 - j
+		if (biggest_distance == 6) do biggest_distance = 0
+		for i in array_pos..<array_pos+countArr[biggest_distance] {
+			input[i] = biggest_distance
+		}
+		array_pos += countArr[biggest_distance]
+	}
+	
+
 	return input
 }
