@@ -5,29 +5,29 @@ import "core:os"
 import "core:time"
 
 main :: proc() {
-	start_time := time.tick_now()
 
 	inputfile: string
-	if len(os.args) == 1 {
-		inputfile = fmt.aprintf("%s.%s", os.args[0], "txt")
-	} else if len(os.args) >= 2 {
-		inputfile = os.args[1]
+	for inputfile in os.args {
+		fmt.println("Start of File: ", inputfile)
+		start_time := time.tick_now()
+
+		answer := getAnswer(inputfile)
+
+		fmt.printfln("Answer: %d", answer)
+
+		elapsed := time.tick_since(start_time)
+		fmt.println("Runtime (s): ", elapsed)
 	}
+}
 
+getAnswer :: proc(inputfile: string) -> (answer: int) {
 	input := getInput(inputfile)
-
-	// Do Stuff
-	answer: int = 0
-
 	fmt.println(input)
 	fmt.println(string(input))
 
+	// Do Stuff
 
-
-	fmt.printfln("Answer: %d", answer)
-
-	elapsed := time.tick_since(start_time)
-	fmt.println("Runtime (s): ", elapsed)
+	return answer
 }
 
 getInput :: proc(filename: string) -> []byte {
