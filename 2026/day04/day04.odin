@@ -29,12 +29,10 @@ getAnswer :: proc(inputfile: string) -> (answer: int) {
 	fmt.printfln("%s", input)
 
 	instruction: []byte
-	for line in input {
-		instruction = reduceInstruction(line)
-		fmt.printfln("%s: %s [%d]", line, instruction, len(instruction))
-		answer += len(instruction)
-	}
-
+	line := bytes.join(input, []byte{})
+	instruction = reduceInstruction(line)
+	fmt.printfln("%s: %s [%d]", line, instruction, len(instruction))
+	answer += len(instruction)
 
 	return answer
 }
