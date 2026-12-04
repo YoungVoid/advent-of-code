@@ -1,20 +1,9 @@
 package day04
 
-import "core:math"
 import "core:bytes"
 import "core:fmt"
 import "core:os"
 import "core:time"
-
-// moves :: enum byte {
-// 	red      = 'r',
-// 	orange   = 'o',
-// 	yellow   = 'y' ,
-// 	green    = 'g',
-// 	blue     = 'b',
-// 	violet   = 'v',
-// 	wildcard = '?',
-// }
 
 WILDCARD :: byte('?')
 
@@ -64,9 +53,9 @@ reduceInstruction :: proc(instruction: []byte) -> []byte {
 	pattern: [dynamic]byte
 	for i in 1..<len(instruction) {
 		clear(&pattern)
-		for j in 0..<i do append(&pattern, instruction[i])
+		for j in 0..<i do append(&pattern, instruction[j])
 
-		// replace wildcards
+		// replace wildcards if they ever match with char, if they dont then we dont care
 		for j in 0..<len(pattern) {
 			if pattern[j] == WILDCARD {
 				pos := j
@@ -79,7 +68,6 @@ reduceInstruction :: proc(instruction: []byte) -> []byte {
 					break
 				}
 				pattern[j] = replaceByte
-				// replaceChar might still be wildcard...
 			}
 		}
 
