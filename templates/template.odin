@@ -7,7 +7,7 @@ import "core:time"
 main :: proc() {
 
 	inputfile: string
-	for inputfile in os.args {
+	for inputfile in os.args[1:] {
 		fmt.println("Start of File: ", inputfile)
 		start_time := time.tick_now()
 
