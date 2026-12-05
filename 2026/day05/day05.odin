@@ -1,5 +1,6 @@
 package day05
 
+import "core:slice"
 import "core:bytes"
 import "core:strings"
 import "core:strconv"
@@ -85,7 +86,7 @@ getAnswer :: proc(inputfile: string) -> (answer: int) {
 	append(&possibilities, Possibility{result=0}) // no buttons pressed
 	sum: int
 	for ix1 in 0..<len(buttons) {
-		if !(buttons[ix1].kind == .append) do continue // you'll only get 0 if the first button isn't an append, so lets optimize this a little...
+		if !(buttons[ix1].kind == .append || buttons[ix1].kind == .replace) do continue // you'll only get 0 if the first button isn't an append/replace, so lets optimize this a little...
 		sum = 0
 		sum = doButtonAndGetResult(buttons[ix1], sum)
 		addPossibilityIfUniqueResult(&possibilities, Possibility{
@@ -113,7 +114,7 @@ getAnswer :: proc(inputfile: string) -> (answer: int) {
 		}
 	}
 	fmt.println("=== Possibilities ===")
-	printPossibilities(&possibilities)
+	printPossibilities(&possibilities, false)
 
 	answer = 0
 	for p in possibilities {
@@ -169,7 +170,18 @@ addPossibilityIfUniqueResult :: proc(plist: ^[dynamic]Possibility, p: Possibilit
 	append(plist, p)
 }
 
-printPossibilities :: proc(plist: ^[dynamic]Possibility) {
+possibility_order :: proc(lhs, rhs: Possibility) -> bool {
+	return lhs.result < rhs.result
+}
+
+printPossibilities :: proc(plist: ^[dynamic]Possibility, sort: bool) {
+	sorted: [dynamic]Possibility
+	if sort {
+		sorted = slice.clone_to_dynamic(plist^[:])
+		slice.sort_by(plist^[:], possibility_order)
+	} else {
+		sorted = plist^
+	}
 	for p in plist {
 		fmt.printfln("%d: %s%s%s", p.result, p.buttons[0].strval,p.buttons[1].strval,p.buttons[2].strval)
 	}
@@ -212,18 +224,13 @@ replace_number :: proc(current, search, replace: int) -> (result: int) {
 	strconv.write_int(current_buffer[:], i64(current), 10)
 	strconv.write_int(search_buffer[:], i64(search), 10)
 	strconv.write_int(replace_buffer[:], i64(replace), 10)
-	fmt.println("Current Buffer: ", string(current_buffer[:]))
-	fmt.println("Search Buffer: ", string(search_buffer[:]))
-	fmt.println("Replace Buffer: ", string(replace_buffer[:]))
 
 	for char, i in current_buffer {
 		if char == search_buffer[0] {
-			fmt.printfln("Found %s, replace with %s", char, replace_buffer[0])
 			current_buffer[i] = replace_buffer[0]
 		}
 	}
 	result, _ = strconv.parse_int(string(current_buffer[:]))
-	fmt.printfln("Resulting Current Buffer: %s", current_buffer[:])
 	return result
 }
 
