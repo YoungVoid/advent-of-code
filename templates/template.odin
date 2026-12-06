@@ -1,5 +1,6 @@
 package dayxx
 
+import "core:bytes"
 import "core:fmt"
 import "core:os"
 import "core:time"
@@ -37,5 +38,6 @@ getInput :: proc(filename: string) -> []byte {
 	if err != nil {
 		return []byte{}
 	}
+	buffer = bytes.trim_right(buffer, []byte{'\n'})
 	return buffer
 }
