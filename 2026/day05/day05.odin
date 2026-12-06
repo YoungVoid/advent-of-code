@@ -114,38 +114,6 @@ getAnswer :: proc(inputfile: string) -> (answer: int) {
 	permutations := getPermutations(&possibilities, [dynamic]int{}, [dynamic]int{}, buttons, 0)
 	fmt.printfln("TotalCalls(%d)   CurrentDepth(%d)   MaxDepth(%d)", total_calls, current_depth, max_depth)
 
-	// sum: int
-	// for ix1 in 0..<len(buttons) {
-	// 	if !(buttons[ix1].kind == .append || buttons[ix1].kind == .replace) do continue // you'll only get 0 if the first button isn't an append/replace, so lets optimize this a little...
-	// 	sum = 0
-	// 	sum = doButtonAndGetResult(buttons[ix1], sum)
-	// 	addPossibilityIfUniqueResult(&possibilities, Possibility{
-	// 		result=sum,
-	// 		buttons = [3]Button{buttons[ix1], Button{}, Button{}}
-	// 	})
-	// 	for ix2 in 0..<len(buttons) {
-	// 		sum = 0
-	// 		sum = doButtonAndGetResult(buttons[ix1], sum)
-	// 		sum = doButtonAndGetResult(buttons[ix2], sum)
-	// 		addPossibilityIfUniqueResult(&possibilities, Possibility{
-	// 			result=sum,
-	// 			buttons = [3]Button{buttons[ix1], buttons[ix2], Button{}}
-	// 		})
-	// 		for ix3 in 0..<len(buttons) {
-	// 			sum = 0
-	// 			sum = doButtonAndGetResult(buttons[ix1], sum)
-	// 			sum = doButtonAndGetResult(buttons[ix2], sum)
-	// 			sum = doButtonAndGetResult(buttons[ix3], sum)
-	// 			addPossibilityIfUniqueResult(&possibilities, Possibility{
-	// 				result=sum,
-	// 				buttons = [3]Button{buttons[ix1], buttons[ix2], buttons[ix3]}
-	// 			})
-	// 		}
-	// 	}
-	// }
-	fmt.println("=== Possibilities ===")
-	printPossibilities(&possibilities, false)
-
 	answer = 0
 	for p in possibilities {
 		answer += p.result
@@ -204,19 +172,6 @@ possibility_order :: proc(lhs, rhs: Possibility) -> bool {
 	return lhs.result < rhs.result
 }
 
-printPossibilities :: proc(plist: ^[dynamic]Possibility, sort: bool) {
-	sorted: [dynamic]Possibility
-	if sort {
-		sorted = slice.clone_to_dynamic(plist^[:])
-		slice.sort_by(plist^[:], possibility_order)
-	} else {
-		sorted = plist^
-	}
-	for p in plist {
-		// fmt.printfln("%d: %s%s%s", p.result, p.buttons[0].strval,p.buttons[1].strval,p.buttons[2].strval)
-	}
-}
-
 getPermutations :: proc(
 	possibilities: ^[dynamic]Possibility, 
 	current_sequence: [dynamic]int,  // index of the button in possible_buttons
@@ -228,8 +183,7 @@ getPermutations :: proc(
 	current_depth +=1
 	defer current_depth -= 1
 	max_depth = max(max_depth, current_depth)
-	// fmt.printfln("TotalCalls(%d)   CurrentDepth(%d)   MaxDepth(%d)", total_calls, current_depth, max_depth)
-	if current_depth >= 10000 {
+	if current_depth >= 10000 { // in case things go wrong, final input used 4000 ish, slightly lower than example...
 		return 0
 	}
 
@@ -250,10 +204,8 @@ getPermutations :: proc(
 
 		// base case, if button is useless then we don't care because other sequence will do next sequences as well
 		//   ie 0 [bksp] [9] will be done by the 0 [9] sequence, so value will still be added to possibilities. 
-		//   So stop once value not changing after button press.
-		// OR if it doesn't result in a unique result, since the previous time you got that result you would have checked
-		//   the next possibilities
-		if value_after_button == value_before_button || !(isPossibilityUniqueResult(possibilities, value_after_button)) { 
+		//   So stop once value not resulting in unique result
+		if !(isPossibilityUniqueResult(possibilities, value_after_button)) { 
 			// Free Memory... again, leaks...
 			delete_dynamic_array(current_sequence_clone)
 			delete_dynamic_array(current_sequence_values_clone)
