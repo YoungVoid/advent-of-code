@@ -10,6 +10,13 @@ test__append_number :: proc(t: ^testing.T) {
 	testing.expectf(t, value == 3, "0 append 3 should be 3, got %d", value)
 	value = append_number(value, 3)
 	testing.expectf(t, value == 33, "3 append 3 should be 33, got %d", value)
+
+	// Test 4 display limit
+	value = append_number(333, 3)
+	testing.expectf(t, value == 3333, "333 append 3 should be 3333, got %d", value)
+	value = append_number(3333, 3)
+	testing.expectf(t, value == 3333, "3333 append 3 should be 3333, got %d", value)
+
 }
 
 @(test)
@@ -20,6 +27,13 @@ test__multiply_number :: proc(t: ^testing.T) {
 	value = 123
 	value = multiply_number(value, 11)
 	testing.expectf(t, value == 1353, "123 multiply 11 should be 1353, got %d", value)
+
+	// Test 4 display limit
+	value = multiply_number(4096, 2)
+	testing.expectf(t, value == 8192, "4096 multiply 2 should be 8192, got %d", value)
+	value = multiply_number(8192, 2)
+	testing.expectf(t, value == 8192, "8192 multiply 2 should be 8192, got %d", value)
+
 }
 
 @(test)
@@ -51,6 +65,11 @@ test__convert_to_octal_number :: proc(t: ^testing.T) {
 	testing.expectf(t, value == 173, "123 converted to octal should be 173, got %d", value)
 	value = convert_to_octal_number(value)
 	testing.expectf(t, value == 255, "173 converted to octal should be 255, got %d", value)
+
+	// Test 4 display limit
+	value = convert_to_octal_number(9000)
+	testing.expectf(t, value == 9000, "9000 converted to octal should be 9000, got %d", value)
+
 }
 
 @(test)
