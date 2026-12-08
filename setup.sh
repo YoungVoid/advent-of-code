@@ -38,6 +38,7 @@ cp ./templates/build.sh ./$year/$day/build.sh
 if [[ -f "./input/$year-$day.input" ]] then
 	echo "Input can be found at ./input/$year-$day.input"
 	# cp ./input/$year-$day.input ./$year/$day/$day.input
+	ln -s ../../input/$year-$day.input ./$year/$day/$day.input
 else
 
 	echo "Fetching details from adventofcode.com"
@@ -47,6 +48,8 @@ else
 
 	if [[ $(cat ./input/$year-$day.input) == "Puzzle inputs differ by user.  Please log in to get your puzzle input." ]] then
 		echo "Failed to get input, cookie invalid"
+	else
+		ln -s ../../input/$year-$day.input ./$year/$day/$day.input
 	fi
 
 	# cp ./input/$year-$day.input ./$year/$day/$day.input
@@ -61,5 +64,5 @@ brave https://adventofcode.com/$year/day/$day_num_no_lead_zeroes
 
 # Open Neovim with the main file and the input file open side by side
 if [[ $language == "odin" ]] then
-	nvim -O2 $day.odin ../../input/$year-$day.input # consider symlink?
+	nvim -O2 $day.odin $day.input
 fi
