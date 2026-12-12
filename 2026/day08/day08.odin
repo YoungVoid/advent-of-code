@@ -37,6 +37,7 @@ getAnswer :: proc(inputfile: string) -> (answer: string) {
 			seed = string(parts[1])
 		} else if parts[0] == "Password start" {
 			start, _ = strconv.parse_int(parts[1], 10)
+			start += 100000000000000
 		} else if parts[0] == "Password length" {
 			length, _ = strconv.parse_int(parts[1], 10)
 			end = start + length
@@ -95,7 +96,9 @@ isTriangularNumber :: proc(x: f32) -> bool {
 // Inverse Triangular Number is when you have the Triangular Number and you want to get n
 // Quadratic formula is used, negative thrown out (since it has to be positive)
 // n = (-1 + sqrt(1+8x))/2
-getInverseTriangularNumber :: proc(x: f32) -> (n: int, remainder: int){
+// Part 2 Note: Apparently f64 is important here because the loss in precision on f32
+//   causes a rounding error, which will result in a downstream array out of index error
+getInverseTriangularNumber :: proc(x: f64) -> (n: int, remainder: int){
 	n = int(math.ceil((-1 + math.sqrt(1+8*x))/2))
 	remainder = int(x) - getTriangularNumber(n)
 	return n, remainder
@@ -185,7 +188,7 @@ getConnectedStrings :: proc(seed: string, start: int, end: int) -> [dynamic]conn
 	connection: connected_string
 	n, r : int
 	for i in start..<end {
-		n, r = getInverseTriangularNumber(f32(i - len(seed))) // +1 since tri not start at 0
+		n, r = getInverseTriangularNumber(f64(i - len(seed))) // +1 since tri not start at 0
 		if VERBOSE_DEBUG do fmt.println("[STEP] ", i, len(seed), n, r)
 		if cur_n == -1 {
 			cur_n = n
