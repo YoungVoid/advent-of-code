@@ -8,8 +8,6 @@ import "core:fmt"
 import "core:os"
 import "core:time"
 
-VERBOSE_DEBUG :: false
-
 main :: proc() {
 
 	inputfile: string
@@ -48,23 +46,6 @@ getAnswer :: proc(inputfile: string) -> (answer: string) {
 	fmt.println("Start -> ", start)
 	fmt.println("End -> ", end)
 	answer = getString(seed, start, end)
-
-	// if true {
-		
-		// val := getString("abcde", 1, 2)
-		// fmt.println("Expected: b\nGot     :", val)
-
-		// val := getString("abcde", 12, 16)
-		// fmt.println("Expected: caed\nGot     :", val)
-
-		// val := getString("abcde", 11, 16)
-		// fmt.println("Expected: ccaed\nGot     :", val)
-
-		// example 60 8
-		// val := getString("abcde", 60, 68)
-		// fmt.println("Expected: dceacbed\nGot     :", val)
-		// return 0
-	// }
 
 	return answer
 }
@@ -119,8 +100,6 @@ getString :: proc(seed: string, start: int, end: int) -> string {
 	if start == end do return ""
 	depth +=1
 	defer depth -=1
-	if VERBOSE_DEBUG do printDepth()
-	if VERBOSE_DEBUG do fmt.printfln("[GET] getString(\"%s\", %d, %d)", seed, start, end)
 
 	val: string
 	if start <= len(seed) {
@@ -130,8 +109,6 @@ getString :: proc(seed: string, start: int, end: int) -> string {
 			valEnd := getString(seed, len(seed)+1, end)
 			val, _ = strings.concatenate([]string{val, valEnd})
 		}
-		if VERBOSE_DEBUG do printDepth()
-		if VERBOSE_DEBUG do fmt.println("Returning early: ", val)
 		return val
 		// return "*"
 	}
@@ -151,34 +128,13 @@ getString :: proc(seed: string, start: int, end: int) -> string {
 		} else {
 			startPos = 0
 		}
-		// if startPos < 0 do startPos = 0
-		if VERBOSE_DEBUG do printDepth()
-		if VERBOSE_DEBUG do fmt.println("conc: ", len(retrievedVal),step.end, step.start, startPos)
-		// val, _ = strings.concatenate([]string{retrievedVal[startPos:], val})
 		val, _ = strings.concatenate([]string{val,retrievedVal[startPos:startPos+(step.end-step.start)]})
-		if VERBOSE_DEBUG do printDepth()
-		if VERBOSE_DEBUG do fmt.printfln("<%d> Start-End [%d:%d] InverseTriangularNumber (%d:%d) Retrieved (%s) Value (%s)", i, step.start, step.end, step.inverseTriangularNumber, step.first_remainder, retrievedVal, retrievedVal[startPos:])
 
-		// if step.end - step.start == step.inverseTriangularNumber {
-		// 	val, _ = strings.concatenate([]string{val, retrievedVal})
-		// }
 	}
 
-
-
-
-	if VERBOSE_DEBUG do printDepth()
-	if VERBOSE_DEBUG do fmt.println("Returning late:", val)
 	return val
 }
 
-printDepth :: proc() {
-	fmt.printf("%d  ", depth)
-	for _ in 1..<depth {
-		fmt.print("    ")
-	}
-
-}
 getConnectedStrings :: proc(seed: string, start: int, end: int) -> [dynamic]connected_string {
 	connected_strings: [dynamic]connected_string
 
@@ -189,7 +145,6 @@ getConnectedStrings :: proc(seed: string, start: int, end: int) -> [dynamic]conn
 	n, r : int
 	for i in start..<end {
 		n, r = getInverseTriangularNumber(f64(i - len(seed))) // +1 since tri not start at 0
-		if VERBOSE_DEBUG do fmt.println("[STEP] ", i, len(seed), n, r)
 		if cur_n == -1 {
 			cur_n = n
 		}
