@@ -21,11 +21,12 @@ def main(file):
             continue
 
         total += int(item)
+    list_of_totals.append(total)
 
     print(list_of_totals)
     sorted_list_of_totals = sorted(list_of_totals, reverse=True)
     print(sorted_list_of_totals)
-    answer = sorted_list_of_totals[0]
+    answer = sum(sorted_list_of_totals[0:3])
     print(f"Answer: {answer}")
 
 
