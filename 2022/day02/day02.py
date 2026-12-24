@@ -4,9 +4,9 @@ mapping = {
     "A": "ROCK",
     "B": "PAPER",
     "C": "SCISSORS",
-    "X": "ROCK",
-    "Y": "PAPER",
-    "Z": "SCISSORS",
+    "X": "LOSE",
+    "Y": "DRAW",
+    "Z": "WIN",
 }
 shapeScore = {"ROCK": 1, "PAPER": 2, "SCISSORS": 3}
 
@@ -18,36 +18,34 @@ def getInput(file):
         for line in lines:
             data = line.split(" ")
             opponentChoice = mapping[data[0]]
-            yourChoice = mapping[data[1]]
-            input.append((opponentChoice, yourChoice))
+            outcome = mapping[data[1]]
+            input.append((opponentChoice, outcome))
 
     return input
 
 
-def getOutcome(opponentChoice, yourChoice):
-    if opponentChoice == yourChoice:
-        return "DRAW"
-    elif opponentChoice == "ROCK":
-        if yourChoice == "PAPER":
-            return "WIN"
+def getShapeForOutcome(opponentChoice, outcome):
+    if outcome == "DRAW":
+        return opponentChoice
+    elif outcome == "WIN":
+        if opponentChoice == "ROCK":
+            return "PAPER"
+        elif opponentChoice == "PAPER":
+            return "SCISSORS"
         else:
-            return "LOST"
-    elif opponentChoice == "PAPER":
-        if yourChoice == "SCISSORS":
-            return "WIN"
+            return "ROCK"
+    elif outcome == "LOSE":
+        if opponentChoice == "ROCK":
+            return "SCISSORS"
+        elif opponentChoice == "PAPER":
+            return "ROCK"
         else:
-            return "LOST"
-    elif opponentChoice == "SCISSORS":
-        if yourChoice == "ROCK":
-            return "WIN"
-        else:
-            return "LOST"
+            return "PAPER"
 
 
-def getScore(opponentChoice, yourChoice):
+def getScore(opponentChoice, yourChoice, outcome):
     score = 0
     score += shapeScore[yourChoice]
-    outcome = getOutcome(opponentChoice, yourChoice)
     if outcome == "WIN":
         score += 6
     elif outcome == "DRAW":
@@ -59,12 +57,13 @@ def getScore(opponentChoice, yourChoice):
 def main(file):
     print(f"Starting run for {file}")
     input = getInput(file)
-    for opponentChoice, yourChoice in input:
-        print(opponentChoice, yourChoice)
+    for opponentChoice, outcome in input:
+        print(opponentChoice, outcome)
 
     answer = 0
-    for opponentChoice, yourChoice in input:
-        answer += getScore(opponentChoice, yourChoice)
+    for opponentChoice, outcome in input:
+        yourChoice = getShapeForOutcome(opponentChoice, outcome)
+        answer += getScore(opponentChoice, yourChoice, outcome)
 
     print(f"Answer: {answer}")
 
