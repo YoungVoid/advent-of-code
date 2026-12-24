@@ -6,9 +6,9 @@ class Day02 {
 			"A", "ROCK",
 			"B", "PAPER",
 			"C", "SCISSORS",
-			"X", "ROCK",
-			"Y", "PAPER",
-			"Z", "SCISSORS"
+			"X", "LOSE",
+			"Y", "DRAW",
+			"Z", "WIN"
 			);
 	public static final Map<String, Integer> shapeScore = Map.of(
 			"ROCK", 1,
@@ -30,8 +30,9 @@ class Day02 {
 		for (String line : input) {
 			String[] split = line.split(" ");
 			String opponentChoice = mapping.get(split[0]);
-			String yourChoice = mapping.get(split[1]);
-			answer += getScore(opponentChoice, yourChoice);
+			String outcome  = mapping.get(split[1]);
+			String yourChoice = getShapeForOutcome(opponentChoice, outcome);
+			answer += getScore(opponentChoice, yourChoice, outcome);
 		}
 
 		return answer;
@@ -49,12 +50,10 @@ class Day02 {
 		return lines;
 	}
 
-	public static int getScore(String opponentChoice, String yourChoice) {
+	public static int getScore(String opponentChoice, String yourChoice, String outcome) {
 		int score = 0;
 
 		score += shapeScore.get(yourChoice);
-
-		String outcome = getOutcome(opponentChoice, yourChoice);
 
 		if (outcome.equals("WIN")) {
 			score += 6;
@@ -64,27 +63,25 @@ class Day02 {
 		return score;
 	}
 	
-	public static String getOutcome(String opponentChoice, String yourChoice) {
-		if (opponentChoice.equals(yourChoice)) {
-			return "DRAW";
+	public static String getShapeForOutcome(String opponentChoice, String outcome) {
+		if (outcome.equals("DRAW")) {
+			return opponentChoice;
 		}
-		if (opponentChoice.equals("ROCK")) {
-			if (yourChoice.equals("PAPER")) {
-				return "WIN";
-			} else {
-				return "LOSE";
+		if (outcome.equals("WIN")) {
+			if (opponentChoice.equals("ROCK")) {
+				return "PAPER";
+			} else if (opponentChoice.equals("PAPER")) {
+				return "SCISSORS";
+			} else { // SCISSORS
+				return "ROCK";
 			}
-		} else if (opponentChoice.equals("PAPER")) {
-			if (yourChoice.equals("SCISSORS")) {
-				return "WIN";
-			} else {
-				return "LOSE";
-			}
-		} else { // scissors
-			if (yourChoice.equals("ROCK")) {
-				return "WIN";
-			} else {
-				return "LOSE";
+		} else { // LOSE
+			if (opponentChoice.equals("ROCK")) {
+				return "SCISSORS";
+			} else if (opponentChoice.equals("PAPER")) {
+				return "ROCK";
+			} else { // SCISSORS
+				return "PAPER";
 			}
 		}
 	}
