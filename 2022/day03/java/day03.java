@@ -17,23 +17,35 @@ class Day03 {
 			System.out.println(line);
 		}
 
-		for (String line : input) {
-			String part1 = line.substring(0, line.length()/2);
-			String part2 = line.substring(line.length()/2);
+		for (int cursor = 0; cursor <= input.size()-3; cursor += 3) {
+			String line1 = input.get(cursor);
+			String line2 = input.get(cursor+1);
+			String line3 = input.get(cursor+2);
+			List<Character> possibleCharacters = new ArrayList<>();
 			char c1, c2;
-			c1 = '1'; // just init it
-			start:
-			for (int i = 0; i < part1.length(); i++) {
-				c1 = part1.charAt(i);
-				for (int j = 0; j < part2.length(); j++) {
-					c2 = part2.charAt(j);
+			for (int i = 0; i < line1.length(); i++) {
+				c1 = line1.charAt(i);
+				for (int j = 0; j < line2.length(); j++) {
+					c2 = line2.charAt(j);
 					if (c1 == c2) {
-						break start;
+						possibleCharacters.add(c1);
 					}
 				}
 			}
-			answer += getPriority(c1);
-			System.out.println(part1 + "   +   " + part2 + "   =   " + c1 + "(" + getPriority(c1) + ")");
+			char c3;
+			c3 = '1'; // just init it
+			for (int i = 0; i < line3.length(); i++) {
+				c3 = line3.charAt(i);
+				if (possibleCharacters.contains(c3)) {
+					break;
+				}
+			}
+			answer += getPriority(c3);
+			System.out.println(line1);
+			System.out.println(line2);
+			System.out.println(line3);
+			System.out.println(c3 + " : " + getPriority(c3));
+			System.out.println();
 		}
 
 		return answer;
