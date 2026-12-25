@@ -26,22 +26,26 @@ def main(file):
 
     answer = 0
 
-    for line in input:
+    cursor = 0
+    while cursor <= len(input) - 3:
         found = False
-        part1 = line[:len(line)//2]
-        part2 = line[len(line)//2:]
-        for i in range(len(part1)):
-            for j in range(len(part2)):
-                if part1[i] == part2[j]:
-                    found = True
-                    char = part1[i]
-                    break
+        line1 = input[cursor]
+        line2 = input[cursor+1]
+        line3 = input[cursor+2]
+        for i in range(len(line1)):
+            for j in range(len(line2)):
+                if line1[i] == line2[j]:
+                    char = line1[i]
+                    if char in line3:
+                        found = True
+                        break
             if found:
                 break
+        cursor += 3
 
 
         value = getPriority(char)
-        print(f'{part1=}   {part2=}   {value=}')
+        print(f'{line1=}   {line2=}   {value=}')
         answer += value
 
 
