@@ -13,12 +13,23 @@ def getInput(file):
 
     return data
 
+def isBetween(val, range):
+    if val >= range.low and val <= range.high:
+        return True
+    else:
+        return False
+
 def isOneContained(range1, range2):
-    if (range1.low <= range2.low and range1.high >= range2.high):
+    if isBetween(range1.low, range2):
         return True
-    elif(range2.low <= range1.low and range2.high >= range1.high):
+    elif isBetween(range1.high, range2):
         return True
-    return False
+    elif isBetween(range2.low, range1):
+        return True
+    elif isBetween(range2.high, range1):
+        return True
+    else:
+        return False
 
 def main(file):
     print(f"Starting run for {file}")
