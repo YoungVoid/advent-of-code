@@ -79,8 +79,11 @@ def main(file):
         
 
     for move in moves:
+        moving_crates = []
         for i in range(move.count):
             crate = crates[move.fromStack].pop()
+            moving_crates.insert(0, crate)
+        for crate in moving_crates:
             crates[move.toStack].append(crate)
             
 
