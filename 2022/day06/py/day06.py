@@ -16,8 +16,8 @@ def main(file):
 
     cursor = 4
 
-    for cursor in range(3, len(input)):
-        marker = input[cursor-3:cursor+1] # end is exclusive
+    for cursor in range(13, len(input)):
+        marker = input[cursor-13:cursor+1] # end is exclusive
         valid = True
         for char in marker:
             if marker.count(char) > 1:
