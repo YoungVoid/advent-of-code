@@ -34,6 +34,7 @@ class node:
             total = 0
             for child in self.children:
                 total += child.get_size()
+            self.size = total
             return total
 
         else:
@@ -51,6 +52,18 @@ class node:
         
         return files
         
+
+    def get_files_more_than(self, limit, files=None):
+        if files is None:
+            files = []
+
+        if self.get_size() >= limit:
+            files.append(self)
+
+        for child in self.children:
+            files = child.get_files_more_than(limit, files = files)
+        
+        return files
 
     def getprint(self, indents=0):
         string = '\t'*indents + f'{self.name} ({self.size})'
@@ -113,16 +126,26 @@ def main(file):
         else:
             print("PROBLEM:", i)
         i += 1
-    print(tree.getprint())
         
 
     answer = 0
 
-    files = tree.get_files_less_than(100000)
+    total_space = 70000000
+    space_required = 30000000 - (total_space - tree.get_size())
+    if space_required < 0:
+        space_required = 0
+    print(tree.getprint())
+    print(f'{space_required=}')
+    possible_to_delete = []
+    files = tree.get_files_more_than(space_required)
     for file in files:
         if file.type == 'DIRECTORY':
             print(file.name, file.get_size())
-            answer += file.get_size()
+            possible_to_delete.append(file.get_size())
+
+    possible_to_delete = sorted(possible_to_delete)
+    print(f'{possible_to_delete=}')
+    answer = possible_to_delete[0]
 
     print(f"Answer: {answer}")
 
