@@ -112,68 +112,67 @@ def getInput(file):
         data = [[int(digit) for digit in line.strip()] for line in f.readlines()]
     return data
 
-def can_see_tree(grid):
-    if grid.is_on_edge():
-        print(f'can_see_tree: Is on Edge')
-        return True
+def get_scenic_score(grid):
+    scenic_scores = []
+    # North
+    scenic_score = 0
+    for d in range(1, grid.distance_from_top_edge()+1):
+        check_position = grid.get_up(d)
+        print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
+        print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
+        if grid.get_value(check_position) >= grid.get_value():
+            scenic_score += 1
+            break
+        else:
+            scenic_score += 1
+    scenic_scores.append(scenic_score)
+
+    # East
+    scenic_score = 0
+    for d in range(1, grid.distance_from_right_edge()+1):
+        check_position = grid.get_right(d)
+        print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
+        print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
+        if grid.get_value(check_position) >= grid.get_value():
+            scenic_score += 1
+            break
+        else:
+            scenic_score += 1
+    scenic_scores.append(scenic_score)
+
+    # South
+    scenic_score = 0
+    for d in range(1, grid.distance_from_bottom_edge()+1):
+        check_position = grid.get_down(d)
+        print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
+        print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
+        if grid.get_value(check_position) >= grid.get_value():
+            scenic_score += 1
+            break
+        else:
+            scenic_score += 1
+    scenic_scores.append(scenic_score)
+
+    # West
+    scenic_score = 0
+    for d in range(1, grid.distance_from_left_edge()+1):
+        check_position = grid.get_left(d)
+        print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
+        print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
+        if grid.get_value(check_position) >= grid.get_value():
+            scenic_score += 1
+            break
+        else:
+            scenic_score += 1
+    scenic_scores.append(scenic_score)
+
+    if len(scenic_scores) == 0:
+        return 0
     else:
-        # North
-        is_visible = True
-        for d in range(1, grid.distance_from_top_edge()+1):
-            check_position = grid.get_up(d)
-            print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
-            print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
-            if grid.get_value(check_position) >= grid.get_value():
-                print(f'North not visible')
-                is_visible = False
-                break
-        if is_visible:
-            print(f'North visible')
-            return True
-
-        # East
-        is_visible = True
-        for d in range(1, grid.distance_from_right_edge()+1):
-            check_position = grid.get_right(d)
-            print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
-            print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
-            if grid.get_value(check_position) >= grid.get_value():
-                print(f'East not visible')
-                is_visible = False
-                break
-        if is_visible:
-            print(f'East visible')
-            return True
-
-        # South
-        is_visible = True
-        for d in range(1, grid.distance_from_bottom_edge()+1):
-            check_position = grid.get_down(d)
-            print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
-            print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
-            if grid.get_value(check_position) >= grid.get_value():
-                print(f'South not visible')
-                is_visible = False
-                break
-        if is_visible:
-            print(f'South visible')
-            return True
-
-        # West
-        is_visible = True
-        for d in range(1, grid.distance_from_left_edge()+1):
-            check_position = grid.get_left(d)
-            print(f'can_see_tree: checking [{check_position.x},{check_position.y}]')
-            print(f'can_see_tree: value {grid.get_value(check_position)} vs {grid.get_value()}')
-            if grid.get_value(check_position) >= grid.get_value():
-                print(f'West not visible')
-                is_visible = False
-                break
-        if is_visible:
-            print(f'West visible')
-            return True
-
-        return False
+        scenic_score = 1
+        for score in scenic_scores:
+            scenic_score *= score
+        return scenic_score
 
 
 def main(file):
@@ -184,30 +183,16 @@ def main(file):
         print(i, grid.grid[i])
         i -= 1
         
-
-    # grid.move_to(1,1)
-    # print(f'{can_see_tree(grid)=}')
-    # print(f'current: {grid.position.x},{grid.position.y} ({grid.get_value()})')
-    # print(f'Up: {grid.get_up(1).x},{grid.get_up(1).y} ({grid.get_value(grid.get_up(1))})')
-    # print(f'down: {grid.get_down(1).x},{grid.get_down(1).y} ({grid.get_value(grid.get_down(1))})')
-    # print(f'left: {grid.get_left(1).x},{grid.get_left(1).y} ({grid.get_value(grid.get_left(1))})')
-    # print(f'right: {grid.get_right(1).x},{grid.get_right(1).y} ({grid.get_value(grid.get_right(1))})')
-    # print(f'distance from top: {grid.distance_from_top_edge()}')
-    # print(f'distance from bottom: {grid.distance_from_bottom_edge()}')
-    # print(f'distance from left: {grid.distance_from_left_edge()}')
-    # print(f'distance from right: {grid.distance_from_right_edge()}')
-
-
     answer = 0
 
     for row in range(grid.rowcount):
         for col in range(grid.colcount):
             grid.move_to(row, col)
-            visible = can_see_tree(grid)
-            print(f'[{grid.position.x},{grid.position.y}] - {visible}')
+            score = get_scenic_score(grid)
+            print(f'[{grid.position.x},{grid.position.y}] - {score}')
 
-            if visible:
-                answer += 1
+            if score > answer:
+                answer = score
 
     print(f"Answer: {answer}")
 
